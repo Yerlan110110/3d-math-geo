@@ -150,10 +150,10 @@ function switchMode(mode) {
   sections.setActive(mode === 'sections');
   unfolding.setActive(mode === 'unfolding');
 
-  // Show floor + axes only in creation mode
-  const showFloor = (mode === 'creation');
-  if (scene.userData.floor) scene.userData.floor.visible = showFloor;
-  if (scene.userData.axes) scene.userData.axes.visible = showFloor;
+  // Floor only in creation mode, axes always visible
+  if (scene.userData.floor) scene.userData.floor.visible = (mode === 'creation');
+  // Axes are ALWAYS visible for educational emphasis
+  if (scene.userData.axes) scene.userData.axes.visible = true;
 
   // Sync scrubber to current mode's progress
   const progress = getActiveProgress();

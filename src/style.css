@@ -387,3 +387,37 @@ h1 .subtitle {
   margin: 0;
   opacity: 1; /* Always visible immediately in their respective modes */
 }
+
+/* Primary math labels — large, italic, textbook-style */
+.math-label-primary {
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 22px;
+  font-weight: 700;
+  font-style: italic;
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-sm);
+  padding: 6px 14px;
+  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.15);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  backdrop-filter: blur(6px);
+  letter-spacing: 0.02em;
+}
+
+/* ─── Axis Labels ─── */
+.axis-label {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+  text-shadow:
+    0 1px 3px rgba(255, 255, 255, 0.95),
+    0 0 8px rgba(255, 255, 255, 0.8),
+    0 0 16px rgba(255, 255, 255, 0.5);
+  user-select: none;
+}

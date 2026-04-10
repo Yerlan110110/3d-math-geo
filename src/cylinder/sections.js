@@ -8,6 +8,11 @@ import GUI from 'lil-gui';
  *   1. Green translucent cylinder (the solid)
  *   2. Purple cutting plane (extends beyond the cylinder)
  *   3. Orange result shape (exact cross-section inside the cylinder)
+ *
+ * Section types:
+ *   - vertical (axial)    → rectangle (2r × h)
+ *   - horizontal          → circle (radius r)
+ *   - diagonal (angled)   → ellipse (semi-axes: r and r/sin(α))
  */
 export class SectionsMode {
   constructor(scene) {
@@ -25,6 +30,10 @@ export class SectionsMode {
       },
       horizontal: {
         label: 'Поперечное (горизонтальное)',
+        active: false,
+      },
+      diagonal: {
+        label: 'Наклонное (диагональное)',
         active: false,
       },
     };
@@ -165,6 +174,84 @@ export class SectionsMode {
 
       this.group.add(container);
       this.sections.horizontal = {
+        container, cutMat, cutEdgeMat, resMat, resEdgeMat,
+      };
+    }
+
+    // ── DIAGONAL section (Ellipse) ──
+    {
+      const container = new THREE.Group();
+      container.visible = false;
+
+      const angle = Math.PI / 4; // 45 degrees
+
+      // Layer 1: Purple cutting plane — tilted at 45°
+      const cutMat = new THREE.MeshBasicMaterial({
+        color: 0x9333ea, transparent: true, opacity: 0,
+        side: THREE.DoubleSide, depthWrite: false,
+      });
+      // Plane large enough to extend beyond the cylinder
+      const planeSize = (this.radius + 1.5) * 2;
+      const cutGeo = new THREE.PlaneGeometry(planeSize, planeSize);
+      const cutMesh = new THREE.Mesh(cutGeo, cutMat);
+      cutMesh.rotation.x = -angle; // tilt the plane
+      cutMesh.renderOrder = 2;
+      container.add(cutMesh);
+
+      // Purple edge
+      const cutEdgeMat = new THREE.LineBasicMaterial({
+        color: 0x7e22ce, transparent: true, opacity: 0,
+      });
+      const cutEdge = new THREE.LineSegments(new THREE.EdgesGeometry(cutGeo), cutEdgeMat);
+      cutEdge.rotation.x = -angle;
+      cutEdge.renderOrder = 3;
+      container.add(cutEdge);
+
+      // Layer 2: Orange result ELLIPSE
+      // When a plane cuts a cylinder at angle α to the base:
+      //   minor semi-axis = r (the cylinder radius)
+      //   major semi-axis = r / sin(α) = r / sin(45°) = r * √2
+      const semiMinor = this.radius;          // r
+      const semiMajor = this.radius * Math.sqrt(2); // r√2
+
+      // Build ellipse shape from EllipseCurve
+      const ellipseCurve = new THREE.EllipseCurve(
+        0, 0,           // center
+        semiMinor,      // xRadius (minor — horizontal)
+        semiMajor,      // yRadius (major — along the tilt)
+        0, 2 * Math.PI, // full ellipse
+        false, 0
+      );
+      const ellipsePoints = ellipseCurve.getPoints(80);
+      const ellipseShape = new THREE.Shape(ellipsePoints);
+
+      const resMat = new THREE.MeshPhysicalMaterial({
+        color: 0xf97316, roughness: 0.3, metalness: 0.0,
+        side: THREE.DoubleSide, transparent: true, opacity: 0,
+        polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+      });
+      const resGeo = new THREE.ShapeGeometry(ellipseShape);
+      const resMesh = new THREE.Mesh(resGeo, resMat);
+      // Rotate the ellipse to match the cutting plane angle
+      resMesh.rotation.x = -angle;
+      resMesh.renderOrder = 4;
+      container.add(resMesh);
+
+      // Orange edge for the ellipse
+      const resEdgeMat = new THREE.LineBasicMaterial({
+        color: 0xc2410c, transparent: true, opacity: 0, linewidth: 2,
+      });
+      // Create line loop for the ellipse outline
+      const edgePoints3D = ellipsePoints.map(p => new THREE.Vector3(p.x, p.y, 0));
+      edgePoints3D.push(edgePoints3D[0].clone()); // close the loop
+      const edgeGeo = new THREE.BufferGeometry().setFromPoints(edgePoints3D);
+      const resEdge = new THREE.Line(edgeGeo, resEdgeMat);
+      resEdge.rotation.x = -angle;
+      resEdge.renderOrder = 5;
+      container.add(resEdge);
+
+      this.group.add(container);
+      this.sections.diagonal = {
         container, cutMat, cutEdgeMat, resMat, resEdgeMat,
       };
     }
