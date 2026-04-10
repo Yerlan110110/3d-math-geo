@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>3D Цилиндр — Геометрия</title>
+    <meta name="description" content="Интерактивная 3D-модель цилиндра: вращение, сечения, развёртка" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  </head>
+  <body>
+
+    <!-- 3D Canvas Container -->
+    <div id="canvas-container"></div>
+
+    <!-- UI Overlay -->
+    <div id="app-ui">
+      <header class="top-bar">
+        <h1>Цилиндр <span class="subtitle">— геометрия</span></h1>
+        <nav class="mode-switcher" role="tablist">
+          <button data-mode="creation" class="mode-btn active" role="tab" aria-selected="true">
+            <span class="mode-key">1</span>
+            <span class="mode-label">Вращение</span>
+          </button>
+          <button data-mode="sections" class="mode-btn" role="tab" aria-selected="false">
+            <span class="mode-key">2</span>
+            <span class="mode-label">Сечения</span>
+          </button>
+          <button data-mode="unfolding" class="mode-btn" role="tab" aria-selected="false">
+            <span class="mode-key">3</span>
+            <span class="mode-label">Развёртка</span>
+          </button>
+        </nav>
+      </header>
+
+      <!-- Info Panel (mode description) -->
+      <div id="info-panel" class="info-panel">
+        <p id="info-text">Перетяните ползунок, чтобы увидеть как прямоугольник формирует цилиндр при вращении вокруг оси.</p>
+        <div id="shape-switcher" class="shape-switcher hidden">
+          <label class="radio-label"><input type="radio" name="shape" value="cylinder" checked> Цилиндр</label>
+          <label class="radio-label"><input type="radio" name="shape" value="cone"> Конус</label>
+          <label class="radio-label"><input type="radio" name="shape" value="sphere"> Сфера</label>
+        </div>
+      </div>
+
+      <!-- Bottom Controls -->
+      <div id="animation-controls" class="bottom-panel">
+        <button id="btn-reverse" class="ctrl-btn" title="Назад (R)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        </button>
+        <button id="btn-play-pause" class="ctrl-btn play-btn" title="Воспроизвести (Space)">
+          <svg id="icon-play" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>
+          <svg id="icon-pause" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+        </button>
+        <div class="scrubber-wrap">
+          <input type="range" id="scrubber" min="0" max="1" step="0.001" value="0">
+          <div class="scrubber-fill" id="scrubber-fill"></div>
+        </div>
+        <span id="progress-label" class="progress-label">0%</span>
+      </div>
+
+      <!-- GUI Container for lil-gui (sections mode) -->
+      <div id="gui-container"></div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
